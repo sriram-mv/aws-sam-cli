@@ -1,6 +1,9 @@
 name: Validate Pyinstaller Build
 
 on:
+  push:
+    branches:
+      - "ci/**"
   pull_request:
     branches:
       - develop
@@ -15,7 +18,7 @@ jobs:
   build-for-linux:
     name: build-pyinstaller-linux
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'aws'
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv')
     strategy:
       fail-fast: false
     steps:
@@ -48,7 +51,7 @@ jobs:
   build-for-mac:
     name: build-pyinstaller-macos
     runs-on: macos-latest
-    if: github.repository_owner == 'aws'
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv')
     strategy:
       fail-fast: false
     steps:
