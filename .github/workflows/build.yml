@@ -1,6 +1,9 @@
 name: Build And Test
 
 on:
+  push:
+    branches:
+      - "ci/**"
   pull_request:
     branches:
       - develop
@@ -23,7 +26,7 @@ jobs:
     name: PR Workflow
     # If any dependent jobs fails, this WF skips which won't block merging PRs
     # calling always() is required for this WF to run all the time
-    if: github.repository_owner == 'aws' && always()
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv') && always()
     runs-on: ubuntu-latest
     needs:
       - make-pr
@@ -45,7 +48,7 @@ jobs:
 
   make-pr:
     name: make pr / ${{ matrix.os }} / ${{ matrix.python }}
-    if: github.repository_owner == 'aws'
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -77,7 +80,7 @@ jobs:
 
   validate-schema:
     name: Validate JSON schema
-    if: github.repository_owner == 'aws'
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv')
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -102,7 +105,7 @@ jobs:
   # The images the durable-functions lane pulls: the emulator (DurableFunctionsEmulatorContainer,
   # default tag) and the python3.13 x86_64 base image its functions run on.
   durable-test-images:
-    if: github.repository_owner == 'aws'
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv')
     uses: ./.github/workflows/fetch-public-ecr-images.yml
     permissions:
       id-token: write
@@ -118,7 +121,7 @@ jobs:
     name: Integ / ${{ matrix.os }} / ${{ matrix.python }} / ${{ matrix.tests_config.name }}
     needs: durable-test-images
     # Run even if the images could not be fetched; the durable lane then pulls them itself.
-    if: github.repository_owner == 'aws' && !cancelled()
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv') && !cancelled()
     runs-on: ${{ matrix.os }}
     env:
       AWS_DEFAULT_REGION: us-east-1
@@ -229,7 +232,7 @@ jobs:
 
   smoke-and-functional-tests:
     name: ${{ matrix.tests_config.name }} / ${{ matrix.tests_config.os }} / ${{ matrix.python }}
-    if: github.repository_owner == 'aws'
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv')
     runs-on: ${{ matrix.tests_config.os }}
     env:
       AWS_DEFAULT_REGION: us-east-1
@@ -290,7 +293,7 @@ jobs:
 
   docker-disabled:
     name: Docker-disabled Tests / ${{ matrix.os }}
-    if: github.repository_owner == 'aws'
+    if: (github.repository_owner == 'aws' || github.repository_owner == 'sriram-mv')
     runs-on: ${{ matrix.os }}
     env:
       SAM_CLI_DEV: "1"
